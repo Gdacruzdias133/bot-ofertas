@@ -1,0 +1,44 @@
+name: Postar ofertas
+
+on:
+  schedule:
+    # A cada 10 minutos, das 8h às 21h50 (horário de Brasília).
+    # O GitHub usa o horário UTC (Brasília + 3h): 11-23 e 0 em UTC = 8h às 21h em Brasília.
+    # Para postar a cada 30 minutos, troque */10 por */30.
+    - cron: '*/10 11-23,0 * * *'
+  workflow_dispatch: # botão "Run workflow" para postar uma oferta na hora (ignora o horário)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: postar-ofertas
+  cancel-in-progress: false
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publicar uma oferta
+        shell: pwsh
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OFERTAS_URL: ${{ secrets.OFERTAS_URL }}
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') { ./bot.ps1 -UmaVez -IgnorarHorario } else { ./bot.ps1 -UmaVez }
+
+      - name: Guardar a lista de ofertas já postadas
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add postadas.txt 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualiza ofertas postadas"
+            git pull --rebase --quiet || true
+            git push
+          fi
