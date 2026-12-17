@@ -2,10 +2,10 @@ name: Postar ofertas
 
 on:
   schedule:
-    # A cada 10 minutos, das 8h às 21h50 (horário de Brasília).
+    # A cada 10 minutos (nos minutos 7, 17, 27, 37, 47 e 57), das 8h às 21h57 (horário de Brasília).
     # O GitHub usa o horário UTC (Brasília + 3h): 11-23 e 0 em UTC = 8h às 21h em Brasília.
-    # Para postar a cada 30 minutos, troque */10 por */30.
-    - cron: '*/10 11-23,0 * * *'
+    # Minutos quebrados fogem do pico do GitHub. Para postar a cada 30 minutos, use '7,37 11-23,0 * * *'.
+    - cron: '7,17,27,37,47,57 11-23,0 * * *'
   workflow_dispatch: # botão "Run workflow" para postar uma oferta na hora (ignora o horário)
 
 permissions:
